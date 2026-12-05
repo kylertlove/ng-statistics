@@ -10,7 +10,7 @@ import { ZTable } from './models/zTable';
 })
 export class NgStatisticsModule {
 
-  static forRoot(): ModuleWithProviders {
+  static forRoot(): ModuleWithProviders<NgStatisticsModule> {
     return {
       ngModule: NgStatisticsModule,
       providers: [StatisticsService, ZTable]

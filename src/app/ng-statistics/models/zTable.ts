@@ -1,5 +1,8 @@
 
 
+/** Tolerance for floating point error when truncating z-scores (e.g. 1.15 * 100 = 114.99999999999999) */
+const EPSILON = 1e-9;
+
 export class ZTable {
 
     public zTable = {
@@ -41,7 +44,7 @@ export class ZTable {
         '0.0': [ 0.4641, 0.4681, 0.4721, 0.4761, 0.4801, 0.4840, 0.4880, 0.4920, 0.4960,  0.5000]
     };
 
-    getScore(zScore){
+    getScore(zScore: number): number {
         let xZscore = .09;
         let yZscore = -3.4;
         if(zScore === 0){ return .5000; }
@@ -50,8 +53,8 @@ export class ZTable {
             if(zScore > 3.49){
                 return 1;
             }
-            zScore = Math.floor(zScore * 100) / 100;
-            yZscore = Math.floor(zScore * 10) / 10;
+            zScore = Math.floor(zScore * 100 + EPSILON) / 100;
+            yZscore = Math.floor(zScore * 10 + EPSILON) / 10;
             yZscore = -yZscore;
         }
         else {
@@ -59,15 +62,16 @@ export class ZTable {
                 return 0;
             }
     
-            zScore = Math.ceil(zScore * 100) / 100;
-            yZscore = Math.ceil(zScore * 10) / 10;
+            zScore = Math.ceil(zScore * 100 - EPSILON) / 100;
+            yZscore = Math.ceil(zScore * 10 - EPSILON) / 10;
         }
         xZscore = Math.abs(Math.round((zScore % yZscore) * 10000) / 10000);
     
         let z100 = isNaN(xZscore) ? Math.abs(zScore) : xZscore;
         let z10 = yZscore === 0 ? '0.0' : yZscore.toFixed(1);
+        const rows: Record<string, number[]> = this.zTable;
         let col = this.zTable.z.indexOf(z100);
-        let perc = this.zTable[z10][col];
+        let perc = rows[z10][col];
     
         if(zScore > 0) {
             perc = Math.round((1 - perc) * 10000) / 10000;
